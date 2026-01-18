@@ -1,0 +1,20 @@
+{
+  "capex_total": -5700000.0,
+  "capex_max": 0.0,
+  "capex_periods": 10,
+  "revenue_total": 12400000.0,
+  "revenue_max": 2400000.0,
+  "revenue_periods": 10,
+  "opex_total": -1335000.0,
+  "opex_max": -50000.0,
+  "opex_periods": 10,
+  "tax_total": -620000.0,
+  "tax_max": 0.0,
+  "tax_periods": 10,
+  "fcf_total": 10005000.0,
+  "fcf_max": 2570000.0,
+  "fcf_periods": 10,
+  "periods": 10,
+  "NPV_ref": 8619712,
+  "IRR_ref": 0.0
+}

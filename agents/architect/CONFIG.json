@@ -1,0 +1,16 @@
+{
+  "model": "claude-3-sonnet-4.5",
+  "role": "Architect / Analyst",
+  "purpose": "Проводит архитектурный анализ кода, формулирует задачи для исполнителя",
+  "task_folder": "agents/architect/TASKS",
+  "report_folder": "agents/architect/REPORTS",
+  "auto_save_md": true,
+  "naming": "task_{date}_{seq}.md",
+  "prompt_rules": {
+    "style": "аналитический, деловой",
+    "structure": "Summary / Analysis / Actions / Output",
+    "language": "ru"
+  }
+}
+
+

@@ -1,0 +1,35 @@
+{
+  "status": "FAIL",
+  "metrics": {
+    "capex": {
+      "calculated": -28639935000.0,
+      "reference": -28639888490.30656,
+      "delta_pct": 0.0001623948132871582,
+      "passed": true
+    },
+    "revenue": {
+      "calculated": 38245360680.0,
+      "reference": 38245356733.989136,
+      "delta_pct": 1.0317620755125399e-05,
+      "passed": true
+    },
+    "net_profit": {
+      "calculated": 9605425680.0,
+      "reference": 5871157253.144054,
+      "delta_pct": 63.60361792142789,
+      "passed": false
+    },
+    "npv": {
+      "calculated": 12910363239.557684,
+      "reference": 3968485194.8057113,
+      "delta_pct": 225.32219740811576,
+      "passed": false
+    },
+    "irr": {
+      "calculated": -0.6108217601256607,
+      "reference": 0.0,
+      "delta_pp": 61.082176012566066,
+      "passed": false
+    }
+  }
+}

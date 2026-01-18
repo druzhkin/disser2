@@ -1,0 +1,14 @@
+{
+  "land_area_ga": 10,
+  "density_m2_per_ga": 9500,
+  "timeline": {},
+  "sales": {
+    "avg_price_per_sqm": 320000
+  },
+  "capex": {
+    "hard_cost_mln": 14500,
+    "soft_cost_mln": 1200,
+    "land_cost_mln": 800
+  }
+}
+

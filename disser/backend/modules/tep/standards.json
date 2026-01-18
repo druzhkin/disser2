@@ -1,0 +1,19 @@
+{
+  "population_density": 300,
+  "school_capacity": 500,
+  "kindergarten_capacity": 100,
+  "clinic_capacity": 5000,
+  "hospital_capacity": 50000,
+  "park_area_per_person": 10,
+  "sport_area_per_person": 2,
+  "commerce_area_per_person": 0.5,
+  "education_ratio": 0.2,
+  "preschool_ratio": 0.15,
+  "healthcare_ratio": 0.1,
+  "recreation_ratio": 0.05,
+  "commerce_ratio": 0.03,
+  "school_area_per_student": 4,
+  "kindergarten_area_per_child": 8,
+  "clinic_area_per_patient": 0.3,
+  "hospital_area_per_bed": 50
+}

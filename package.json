@@ -1,0 +1,15 @@
+{
+  "name": "cursor-agents-sync",
+  "version": "1.0.0",
+  "description": "Auto-sync between Architect (Sonnet) and Executor (GPT-5.1 Codex) agents in Cursor IDE",
+  "main": "auto_sync.js",
+  "type": "module",
+  "scripts": {
+    "start:agents": "node auto_sync.js"
+  },
+  "dependencies": {
+    "chokidar": "^3.5.3",
+    "fs-extra": "^11.2.0"
+  }
+}
+

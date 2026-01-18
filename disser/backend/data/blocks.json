@@ -1,0 +1,122 @@
+{
+  "KPI": {
+    "name": "KPI",
+    "description": "Ключевые показатели эффективности проекта",
+    "rows": [
+      379,
+      380,
+      383,
+      399
+    ],
+    "dependencies": [
+      "Net_Profit",
+      "Other"
+    ],
+    "calculation_order": 0,
+    "formula_count": 22
+  },
+  "Revenue": {
+    "name": "Revenue",
+    "description": "Доходы от продажи недвижимости",
+    "rows": [
+      228,
+      243,
+      253
+    ],
+    "dependencies": [
+      "Other"
+    ],
+    "calculation_order": 0,
+    "formula_count": 57
+  },
+  "CAPEX": {
+    "name": "CAPEX",
+    "description": "Капитальные затраты на строительство",
+    "rows": [
+      180,
+      182,
+      184,
+      186,
+      191,
+      194,
+      203,
+      220,
+      226
+    ],
+    "dependencies": [
+      "Other"
+    ],
+    "calculation_order": 0,
+    "formula_count": 76
+  },
+  "Net_Profit": {
+    "name": "Net_Profit",
+    "description": "Чистая прибыль проекта",
+    "rows": [
+      368,
+      370,
+      371,
+      372,
+      379
+    ],
+    "dependencies": [
+      "Other"
+    ],
+    "calculation_order": 0,
+    "formula_count": 95
+  },
+  "Other": {
+    "name": "Other",
+    "description": "Прочие расчеты",
+    "rows": [
+      175,
+      176,
+      178,
+      183,
+      185,
+      223,
+      224,
+      225,
+      230,
+      231,
+      232,
+      233,
+      238,
+      239,
+      240,
+      245,
+      246,
+      247,
+      248,
+      249,
+      250,
+      251,
+      255,
+      257,
+      363,
+      364,
+      365,
+      373,
+      374,
+      375,
+      376,
+      377,
+      381,
+      382,
+      384,
+      386,
+      387,
+      388,
+      394,
+      395
+    ],
+    "dependencies": [
+      "CAPEX",
+      "KPI",
+      "Net_Profit",
+      "Revenue"
+    ],
+    "calculation_order": 0,
+    "formula_count": 624
+  }
+}

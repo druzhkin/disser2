@@ -1,0 +1,55 @@
+{
+  "project": {
+    "name": "JOIS Reference Project (Excel Calibrated)",
+    "site_area_ha": 9.5,
+    "far": 1.8,
+    "structure": {
+      "res": 0.75,
+      "com": 0.15,
+      "soc": 0.10
+    },
+    "sellable_coef": {
+      "res": 0.88,
+      "com": 0.92
+    },
+    "infra_ratio_area": 0.12,
+    "duration_q": 18
+  },
+  "economics": {
+    "price_per_m2": {
+      "res": 301238,
+      "com": 180000
+    },
+    "cost_per_m2": 152485,
+    "infra_cost_per_m2": 15000,
+    "discount_rate_annual": 0.20
+  },
+  "schedule": {
+    "capex_distribution": [
+      0.003880, 0.003880, 0.003880, 0.012626, 0.082241, 0.092233, 0.090440, 0.090516,
+      0.087432, 0.094688, 0.092708, 0.094862, 0.092080, 0.155249, 0.000998, 0.000784,
+      0.000722, 0.000784
+    ],
+    "revenue_distribution": [
+      0.121098, 0.101000, 0.143140, 0.107567, 0.133793, 0.111447, 0.138633, 0.106675,
+      0.003602, 0.003342, 0.004084, 0.003342, 0.004084, 0.003342, 0.004084, 0.003342,
+      0.004084, 0.003342
+    ]
+  },
+  "financing": {
+    "enabled": true,
+    "loan_share": 0.70,
+    "loan_rate_annual": 0.12,
+    "vat_rate": 0.20,
+    "profit_tax_rate": 0.20,
+    "construction_end_q": 13
+  },
+  "calibration": {
+    "enabled": true,
+    "target_capex": -28639888490,
+    "target_revenue": 38245356734,
+    "target_npv": 3988485195,
+    "target_irr_annual": 0.145,
+    "target_payback_q": 13
+  }
+}

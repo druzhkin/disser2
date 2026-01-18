@@ -1,0 +1,668 @@
+{
+  "ontology_version": "1.0",
+  "created_date": "2025-11-19",
+  "description": "Онтология для оценки инвестиционной привлекательности участков КРТ",
+  "root": {
+    "id": "root",
+    "name": "Инвестиционная оценка",
+    "weight": 0.75,
+    "type": "root",
+    "children": [
+      {
+        "id": "location_params",
+        "name": "Параметры локации",
+        "weight": 0.75,
+        "type": "category",
+        "children": [
+          {
+            "id": "location_mkad",
+            "name": "Внутри МКАД",
+            "weight": 0.75,
+            "type": "subcategory",
+            "children": [
+              {
+                "id": "mkad_within_2km",
+                "name": "До 2 км от центра",
+                "weight": 0.5,
+                "type": "criterion"
+              },
+              {
+                "id": "mkad_2_10km",
+                "name": "До 10 км до центра",
+                "weight": 0.1,
+                "type": "criterion"
+              },
+              {
+                "id": "mkad_10_20km",
+                "name": "До 20 км от МКАД",
+                "weight": 0.1,
+                "type": "criterion"
+              },
+              {
+                "id": "mkad_za",
+                "name": "За МКАД",
+                "weight": 0.25,
+                "type": "criterion"
+              },
+              {
+                "id": "mkad_do_5km",
+                "name": "До 5 км от МКАД",
+                "weight": 0.5,
+                "type": "criterion"
+              },
+              {
+                "id": "mkad_do_10km",
+                "name": "До 10 км от МКАД",
+                "weight": 0.1,
+                "type": "criterion"
+              }
+            ]
+          },
+          {
+            "id": "distance",
+            "name": "Расстояние",
+            "weight": 0.1,
+            "type": "subcategory",
+            "children": [
+              {
+                "id": "distance_plot",
+                "name": "Плотность участка",
+                "weight": 0.1,
+                "type": "criterion"
+              },
+              {
+                "id": "distance_20_30_plots",
+                "name": "До 5-до 10 га",
+                "weight": 0.5,
+                "type": "criterion"
+              },
+              {
+                "id": "distance_10_20_plots",
+                "name": "От 10 до 20 га",
+                "weight": 0.3,
+                "type": "criterion"
+              },
+              {
+                "id": "distance_over_30_plots",
+                "name": "Более 20 га",
+                "weight": 0.1,
+                "type": "criterion"
+              }
+            ]
+          },
+          {
+            "id": "surrounding",
+            "name": "Окружение",
+            "weight": 0.1,
+            "type": "subcategory",
+            "children": [
+              {
+                "id": "surrounding_prestige",
+                "name": "Престижное",
+                "weight": 0.25,
+                "type": "criterion"
+              },
+              {
+                "id": "surrounding_pedestrian_5min",
+                "name": "До 5 минут пешей доступности",
+                "weight": 0.6,
+                "type": "criterion"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "education",
+        "name": "Образование",
+        "weight": 0.5,
+        "type": "category",
+        "children": [
+          {
+            "id": "education_schools",
+            "name": "Школы",
+            "weight": 0.1,
+            "type": "subcategory",
+            "children": [
+              {
+                "id": "education_kindergarten",
+                "name": "Дошкольное",
+                "weight": 0.1,
+                "type": "criterion"
+              },
+              {
+                "id": "education_walk_10min",
+                "name": "До 10 минут пешей доступности",
+                "weight": 0.3,
+                "type": "criterion"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sport",
+        "name": "Спорт",
+        "weight": 0.1,
+        "type": "category",
+        "children": [
+          {
+            "id": "sport_outdoor",
+            "name": "Уличные",
+            "weight": 0.5,
+            "type": "subcategory",
+            "children": [
+              {
+                "id": "sport_nature",
+                "name": "Природная",
+                "weight": 0.1,
+                "type": "criterion"
+              },
+              {
+                "id": "sport_walk_10min",
+                "name": "До 10 минут пешей доступности",
+                "weight": 0.3,
+                "type": "criterion"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "medical",
+        "name": "Медицина",
+        "weight": 0.5,
+        "type": "category",
+        "children": [
+          {
+            "id": "medical_clinics",
+            "name": "Поликлиники",
+            "weight": 0.3,
+            "type": "subcategory",
+            "children": [
+              {
+                "id": "medical_walk_15min",
+                "name": "Более 15 минут пешей доступности",
+                "weight": 0.1,
+                "type": "criterion"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "retail",
+        "name": "Торговля",
+        "weight": 0.5,
+        "type": "category",
+        "children": [
+          {
+            "id": "retail_trade",
+            "name": "Торговая",
+            "weight": 0.6,
+            "type": "subcategory"
+          },
+          {
+            "id": "retail_nature",
+            "name": "Природная",
+            "weight": 0.1,
+            "type": "subcategory"
+          },
+          {
+            "id": "retail_negative",
+            "name": "Негативное",
+            "weight": 0.75,
+            "type": "subcategory",
+            "children": [
+              {
+                "id": "retail_industrial",
+                "name": "До 3 км",
+                "weight": 0.6,
+                "type": "criterion"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "transport",
+        "name": "Транспорт",
+        "weight": 0.25,
+        "type": "category",
+        "children": [
+          {
+            "id": "transport_cemetery",
+            "name": "Кладбище",
+            "weight": 0.04,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_service",
+            "name": "Обслуживание транспорта",
+            "weight": 0.16,
+            "type": "subcategory",
+            "children": [
+              {
+                "id": "transport_tec",
+                "name": "Связка ТБО",
+                "weight": 0.02,
+                "type": "criterion"
+              }
+            ]
+          },
+          {
+            "id": "transport_supply",
+            "name": "Питомник",
+            "weight": 0.08,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_farm",
+            "name": "Ферма",
+            "weight": 0.16,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_waste",
+            "name": "Очистные сооружения",
+            "weight": 0.02,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_industrial",
+            "name": "Промзона",
+            "weight": 0.08,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_airport",
+            "name": "Аэропорт",
+            "weight": 0.04,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_prison",
+            "name": "Тюрьма",
+            "weight": 0.02,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_quarter",
+            "name": "До 3 км",
+            "weight": 0.3,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_magistral",
+            "name": "Магистраль",
+            "weight": 0.25,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_metro_cemetery",
+            "name": "Кладбище",
+            "weight": 0.04,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_metro_service",
+            "name": "Обслуживание транспорта",
+            "weight": 0.16,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_metro_tec",
+            "name": "Связка ТБО",
+            "weight": 0.02,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_metro_supply",
+            "name": "Питомник",
+            "weight": 0.08,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_metro_waste",
+            "name": "Очистные сооружения",
+            "weight": 0.02,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_metro_farm",
+            "name": "Ферма",
+            "weight": 0.16,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_metro_industrial",
+            "name": "Промзона",
+            "weight": 0.08,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_metro_airport",
+            "name": "Аэропорт",
+            "weight": 0.04,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_metro_prison",
+            "name": "Тюрьма",
+            "weight": 0.16,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_metro_walk_5min",
+            "name": "До 5 мин",
+            "weight": 0.1,
+            "type": "subcategory"
+          },
+          {
+            "id": "transport_metro_magistral",
+            "name": "Магистраль",
+            "weight": 0.25,
+            "type": "subcategory"
+          }
+        ]
+      },
+      {
+        "id": "competitive",
+        "name": "Конкурентное окружение",
+        "weight": 0.25,
+        "type": "category",
+        "children": [
+          {
+            "id": "competitive_project_stage",
+            "name": "Проектируемый",
+            "weight": 0.75,
+            "type": "subcategory"
+          },
+          {
+            "id": "competitive_planned",
+            "name": "Планируемый",
+            "weight": 0.25,
+            "type": "subcategory"
+          },
+          {
+            "id": "competitive_secondary_market",
+            "name": "Вторичный рынок",
+            "weight": 0.25,
+            "type": "subcategory"
+          }
+        ]
+      },
+      {
+        "id": "restrictions",
+        "name": "Градостроительные ограничения",
+        "weight": 0.25,
+        "type": "category",
+        "children": [
+          {
+            "id": "restrictions_development_rules",
+            "name": "Правила землепользования и застройки",
+            "weight": 0.1,
+            "type": "subcategory"
+          },
+          {
+            "id": "restrictions_permitted_use",
+            "name": "Для разрешенного использования",
+            "weight": 0.6,
+            "type": "subcategory"
+          },
+          {
+            "id": "restrictions_microdistrict",
+            "name": "Для Микроквартирных жилая застройка",
+            "weight": 0.6,
+            "type": "subcategory"
+          },
+          {
+            "id": "restrictions_medical",
+            "name": "Медицина, образование и пр",
+            "weight": 0.1,
+            "type": "subcategory"
+          },
+          {
+            "id": "restrictions_other",
+            "name": "Прочие",
+            "weight": 0.1,
+            "type": "subcategory"
+          },
+          {
+            "id": "restrictions_height",
+            "name": "Высотность",
+            "weight": 0.1,
+            "type": "subcategory",
+            "children": [
+              {
+                "id": "restrictions_height_actual",
+                "name": "Фактическая",
+                "weight": 0.1,
+                "type": "criterion"
+              },
+              {
+                "id": "restrictions_height_regulatory",
+                "name": "Нормативная",
+                "weight": 0.1,
+                "type": "criterion"
+              }
+            ]
+          },
+          {
+            "id": "restrictions_density",
+            "name": "Более 100 м",
+            "weight": 0.6,
+            "type": "subcategory",
+            "children": [
+              {
+                "id": "restrictions_density_to_25",
+                "name": "До 25 тыс. кв.м./га",
+                "weight": 0.1,
+                "type": "criterion"
+              },
+              {
+                "id": "restrictions_density_to_35",
+                "name": "До 35 тыс. кв.м./га",
+                "weight": 0.1,
+                "type": "criterion"
+              },
+              {
+                "id": "restrictions_density_over_35",
+                "name": "Более 35 тыс. кв.м./га",
+                "weight": 0.5,
+                "type": "criterion"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "territory_development",
+        "name": "Наличие проекта планировки территории",
+        "weight": 0.1,
+        "type": "category",
+        "children": [
+          {
+            "id": "territory_absent",
+            "name": "Отсутствует",
+            "weight": 0.75,
+            "type": "subcategory"
+          },
+          {
+            "id": "territory_approved",
+            "name": "Утверждено",
+            "weight": 0.25,
+            "type": "subcategory"
+          },
+          {
+            "id": "territory_demolition",
+            "name": "Снос существующая жилая застройка",
+            "weight": 0.75,
+            "type": "subcategory"
+          },
+          {
+            "id": "territory_medical",
+            "name": "Медицина, образование и пр",
+            "weight": 0.1,
+            "type": "subcategory"
+          },
+          {
+            "id": "territory_other",
+            "name": "Прочие",
+            "weight": 0.1,
+            "type": "subcategory"
+          }
+        ]
+      },
+      {
+        "id": "ecology",
+        "name": "ЗОУИТ",
+        "weight": 0.1,
+        "type": "category",
+        "children": [
+          {
+            "id": "ecology_can_use",
+            "name": "Можно снять",
+            "weight": 0.75,
+            "type": "subcategory"
+          },
+          {
+            "id": "ecology_share",
+            "name": "Доля под застройки",
+            "weight": 0.02,
+            "type": "subcategory",
+            "children": [
+              {
+                "id": "ecology_share_100",
+                "name": "Доля под застройку 100%",
+                "weight": 0.02,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_90",
+                "name": "Доля под застройку 90%",
+                "weight": 0.02,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_80",
+                "name": "Доля под застройку 80%",
+                "weight": 0.04,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_70",
+                "name": "Доля под застройку 70%",
+                "weight": 0.04,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_60",
+                "name": "Доля под застройку 60%",
+                "weight": 0.06,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_50",
+                "name": "Доля под застройку 50%",
+                "weight": 0.08,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_40",
+                "name": "Доля под застройку 40%",
+                "weight": 0.08,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_30",
+                "name": "Доля под застройку 30%",
+                "weight": 0.16,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_20",
+                "name": "Доля под застройку 20%",
+                "weight": 0.16,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_10",
+                "name": "Доля под застройку 10%",
+                "weight": 0.16,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_less_5",
+                "name": "Доля под застройку менее 5%",
+                "weight": 0.25,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_100_dup",
+                "name": "Доля под застройку 100%",
+                "weight": 0.02,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_90_dup",
+                "name": "Доля под застройку 90%",
+                "weight": 0.02,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_80_dup",
+                "name": "Доля под застройку 80%",
+                "weight": 0.04,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_70_dup",
+                "name": "Доля под застройку 70%",
+                "weight": 0.04,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_60_dup",
+                "name": "Доля под застройку 60%",
+                "weight": 0.06,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_50_dup",
+                "name": "Доля под застройку 50%",
+                "weight": 0.08,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_40_dup",
+                "name": "Доля под застройку 40%",
+                "weight": 0.08,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_30_dup",
+                "name": "Доля под застройку 30%",
+                "weight": 0.16,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_20_dup",
+                "name": "Доля под застройку 20%",
+                "weight": 0.16,
+                "type": "criterion"
+              },
+              {
+                "id": "ecology_share_10_dup",
+                "name": "Доля под застройку 10%",
+                "weight": 0.1,
+                "type": "criterion"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
+

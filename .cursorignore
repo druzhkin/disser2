@@ -1,0 +1,14 @@
+﻿__pycache__/
+*.pyc
+.mypy_cache/
+.pytest_cache/
+node_modules/
+dist/
+build/
+.DS_Store
+cursor_debug_*/
+cursor_backup_*/
+logs/
+*.log
+venv/
+.venv/

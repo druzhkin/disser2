@@ -1,0 +1,28 @@
+{
+  "meta": {
+    "source_file": "C:\\dev\\disser\\Финмодель JOIS.xlsx",
+    "sheet": "ФМ"
+  },
+  "blocks": {
+    "capex": {
+      "label": "Расходы",
+      "range": "L180:AL180",
+      "expected_sum": -28639888490
+    },
+    "revenue": {
+      "label": "Доходы",
+      "range": "Q228:AL228",
+      "expected_sum": 38245356734
+    },
+    "net_profit": {
+      "label": "Чистая прибыль (с проектным финансированием)",
+      "range": "L379:AL379",
+      "expected_sum": 5871157253
+    },
+    "npv": {
+      "label": "NPV",
+      "cell": "G389",
+      "expected_value": 3968485195
+    }
+  }
+}

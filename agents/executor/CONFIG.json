@@ -1,0 +1,16 @@
+{
+  "model": "gpt-5.1-codex-fast",
+  "role": "Code Executor / Tester",
+  "purpose": "Исполняет задачи из TASKS, пишет код, тесты и отчёты о выполнении",
+  "task_folder": "agents/executor/TASKS",
+  "report_folder": "agents/executor/REPORTS",
+  "auto_save_md": true,
+  "naming": "report_{task_id}.md",
+  "prompt_rules": {
+    "style": "технический, лаконичный",
+    "structure": "Changes / Tests / Result / Recommendations",
+    "language": "ru"
+  }
+}
+
+
