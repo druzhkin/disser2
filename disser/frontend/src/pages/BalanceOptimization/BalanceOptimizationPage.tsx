@@ -30,24 +30,38 @@ export default function BalanceOptimizationPage() {
     }
   };
 
-  const handleExportExcel = () => {
-    const queryParams = new URLSearchParams({
-      land_area_ga: params.land_area_ga.toString(),
-      density: params.density.toString(),
-      population: params.population.toString(),
-      non_residential_ratio: params.non_residential_ratio.toString(),
-    });
-    window.open(`/api/export/excel?${queryParams}`, '_blank');
+  const handleExportExcel = async () => {
+    try {
+      const blob = await api.exportExcel(params);
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `optimization_result_${Date.now()}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (err) {
+      console.error('Excel export failed:', err);
+      alert('Ошибка экспорта Excel. Проверьте консоль.');
+    }
   };
 
-  const handleExportPDF = () => {
-    const queryParams = new URLSearchParams({
-      land_area_ga: params.land_area_ga.toString(),
-      density: params.density.toString(),
-      population: params.population.toString(),
-      non_residential_ratio: params.non_residential_ratio.toString(),
-    });
-    window.open(`/api/export/pdf?${queryParams}`, '_blank');
+  const handleExportPDF = async () => {
+    try {
+      const blob = await api.exportPDF(params);
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `optimization_result_${Date.now()}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (err) {
+      console.error('PDF export failed:', err);
+      alert('Ошибка экспорта PDF. Проверьте консоль.');
+    }
   };
 
   const calculateImprovement = (base: number, optimized: number): string => {

@@ -8,19 +8,19 @@ log = logging.getLogger("ahp_weights")
 
 
 class AHPWeightsCalculator:
-    """Расчет весов для функции F_соц из МАИ.
+    """
+    Расчет весов для функции F_соц из МАИ.
 
-    Формула: w_i = distance^(-1) × object_weight
+    Формула из диссертации (стр. 3, формула 2.19):
+    w_i = distance^(-1) × object_weight
+
+    где:
+    - distance: удаленность в минутах пешей доступности
+    - object_weight: вес из библиотеки онтологии
     """
 
-    # Показатели удаленности (минуты) — из диссертации
-    DISTANCE_WEIGHTS = {
-        "education": 5,      # ДОУ, СОШ — 5 мин
-        "medical": 10,       # Поликлиники — 10 мин
-        "sport": 15,         # ФОК — 15 мин
-        "retail_msp": 10,    # Ритейл МСП — 10 мин
-        "jobs": 15,          # Офисы — 15 мин
-    }
+    # Скорость ходьбы пешком (м/мин) — стандарт градостроительства
+    WALKING_SPEED_M_PER_MIN = 80
 
     def __init__(self, use_neo4j: bool = False) -> None:
         """
@@ -44,65 +44,106 @@ class AHPWeightsCalculator:
                 log.warning(f"Failed to initialize OntologyRepository: {e}")
         return self._repository
 
-    def calculate_weights(self, ahp_result: AHPResult) -> Dict[str, float]:
+    def calculate_weights(
+        self,
+        plot_infrastructure: Dict[str, int],
+        use_library: bool = True
+    ) -> Dict[str, float]:
         """
-        Расчет весов для F_соц из результатов МАИ.
+        Рассчитывает веса для F_соц по формуле из диссертации.
+
+        Формула: w_i = distance^(-1) × object_weight
 
         Args:
-            ahp_result: Результат расчета МАИ с весами критериев
+            plot_infrastructure: {
+                "school_distance_m": 800,      # метры до школы
+                "clinic_distance_m": 1500,     # метры до поликлиники
+                "sport_distance_m": 2000,      # метры до спорта
+                "retail_distance_m": 500,      # метры до торговли
+                "office_distance_m": 1200      # метры до офисов
+            }
+            use_library: Использовать библиотеку весов из Neo4j/Excel
 
         Returns:
-            Словарь весов для каждого показателя F_соц
-
-        Raises:
-            ValueError: Если ahp_result некорректен
+            {
+                "education": 0.0998772,  # (1/5) × 0.499386
+                "medical": 0.0258325,    # (1/10) × 0.258325
+                "sport": 0.00893140,     # (1/15) × 0.133971
+                "retail_msp": ...,
+                "jobs": ...
+            }
         """
-        # Извлечь веса объектов из МАИ
-        object_weights = self._extract_object_weights(ahp_result)
+        # 1. Получить веса объектов из библиотеки онтологии
+        if use_library:
+            try:
+                from backend.modules.ontology.weights_matcher import WeightsMatcher
 
-        # Рассчитать веса с учетом удаленности
-        raw_weights: Dict[str, float] = {}
-        for criterion in self.DISTANCE_WEIGHTS:
-            distance = self.DISTANCE_WEIGHTS[criterion]
-            object_weight = object_weights.get(criterion, 0.2)
+                matcher = WeightsMatcher(self.repository if self.use_neo4j else None)
+                object_weights = matcher.match_infrastructure_weights(plot_infrastructure)
 
-            # Формула: w_i = distance^(-1) × object_weight
-            raw_weights[criterion] = (1.0 / distance) * object_weight
+                log.info(f"Using weights from ontology library: {object_weights}")
+            except Exception as e:
+                log.warning(f"Failed to load weights from library: {e}. Using defaults.")
+                object_weights = self.get_default_weights()
+        else:
+            object_weights = self.get_default_weights()
+            log.info("Using default weights (library disabled)")
 
-        # Нормализовать (сумма = 1)
-        total = sum(raw_weights.values())
-        if total == 0:
+        # 2. Получить показатели удаленности в минутах
+        distance_minutes = {}
+        for key, criterion in [
+            ("school_distance_m", "education"),
+            ("clinic_distance_m", "medical"),
+            ("sport_distance_m", "sport"),
+            ("retail_distance_m", "retail_msp"),
+            ("office_distance_m", "jobs")
+        ]:
+            distance_m = plot_infrastructure.get(key, self._get_default_distance(key))
+            distance_minutes[criterion] = distance_m / self.WALKING_SPEED_M_PER_MIN
+
+        # 3. Применить формулу из диссертации: w_i = distance^(-1) × object_weight
+        final_weights = {}
+        for criterion, object_weight in object_weights.items():
+            distance_min = distance_minutes.get(criterion, 10.0)
+
+            if distance_min <= 0:
+                log.warning(f"Invalid distance for {criterion}: {distance_min}. Using 10 min.")
+                distance_min = 10.0
+
+            # Формула из диссертации (стр. 3, формула 2.19)
+            final_weights[criterion] = (1.0 / distance_min) * object_weight
+
+        # 4. Нормализация (сумма = 1.0)
+        total = sum(final_weights.values())
+        if total > 0:
+            final_weights = {k: v / total for k, v in final_weights.items()}
+            log.info(f"Normalized weights (sum={sum(final_weights.values()):.6f}): {final_weights}")
+        else:
             # Fallback: равные веса
-            return {k: 1.0 / len(raw_weights) for k in raw_weights}
+            log.warning("Total weight is 0. Using equal weights.")
+            final_weights = {k: 1.0 / len(object_weights) for k in object_weights.keys()}
 
-        normalized_weights = {k: v / total for k, v in raw_weights.items()}
+        return final_weights
 
-        return normalized_weights
-
-    def _extract_object_weights(self, ahp_result: AHPResult) -> Dict[str, float]:
+    def _get_default_distance(self, key: str) -> int:
         """
-        Извлечь веса объектов из результатов МАИ.
+        Возвращает дефолтное расстояние в метрах для критерия.
 
-        Mapping критериев МАИ → показатели F_соц:
-        - socialInfra → education (40%), medical (30%), sport (30%)
-        - economics → retail_msp (40%), jobs (60%)
+        Args:
+            key: Ключ расстояния (school_distance_m, etc.)
+
+        Returns:
+            Расстояние в метрах
         """
-        criteria_scores = ahp_result.criteriaScores
-
-        # Веса из МАИ
-        social_infra_weight = criteria_scores.get("socialInfra", 0.3)
-        economics_weight = criteria_scores.get("economics", 0.3)
-
-        # Распределение по объектам
-        object_weights = {
-            "education": social_infra_weight * 0.4,
-            "medical": social_infra_weight * 0.3,
-            "sport": social_infra_weight * 0.3,
-            "retail_msp": economics_weight * 0.4,
-            "jobs": economics_weight * 0.6,
+        defaults = {
+            "school_distance_m": 800,    # 10 мин пешей
+            "clinic_distance_m": 1500,   # ~19 мин пешей
+            "sport_distance_m": 2000,    # 25 мин пешей
+            "retail_distance_m": 500,    # ~6 мин пешей
+            "office_distance_m": 1200    # 15 мин пешей
         }
+        return defaults.get(key, 1000)
 
-        return object_weights
 
     def get_weights_from_ontology(self) -> Dict[str, float]:
         """

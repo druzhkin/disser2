@@ -7,15 +7,46 @@ matplotlib.use('Agg')  # Без GUI
 import matplotlib.pyplot as plt
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import (
     SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak, Image
 )
 from reportlab.lib.units import cm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.lib.enums import TA_CENTER, TA_LEFT
+import os
 
 
 class PDFExporter:
     """Экспорт результатов BalanceOptimizer в формат PDF."""
+
+    def __init__(self):
+        """Инициализация с регистрацией шрифтов для кириллицы."""
+        self._register_fonts()
+
+    def _register_fonts(self):
+        """Зарегистрировать шрифты с поддержкой кириллицы."""
+        try:
+            # Попытка найти шрифты с кириллицей в стандартных путях
+            font_paths = [
+                ('C:\\Windows\\Fonts\\arial.ttf', 'CustomArial'),  # Windows Arial
+                ('C:\\Windows\\Fonts\\calibri.ttf', 'CustomCalibri'),  # Windows Calibri
+                ('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 'DejaVuSans'),  # Linux
+                ('/System/Library/Fonts/Supplemental/Arial.ttf', 'ArialUnicode'),  # macOS
+            ]
+
+            self.font_name = 'Helvetica'  # Default fallback
+
+            for font_path, font_name in font_paths:
+                if os.path.exists(font_path):
+                    pdfmetrics.registerFont(TTFont(font_name, font_path))
+                    self.font_name = font_name
+                    break
+
+        except Exception as e:
+            # Fallback на стандартный шрифт
+            self.font_name = 'Helvetica'
 
     def export(self, result: Dict[str, Any]) -> BytesIO:
         """
@@ -29,7 +60,15 @@ class PDFExporter:
         """
         output = BytesIO()
         doc = SimpleDocTemplate(output, pagesize=A4)
+
+        # Создать стили с поддержкой кириллицы
         styles = getSampleStyleSheet()
+
+        # Применить зарегистрированный шрифт
+        styles['Title'].fontName = self.font_name
+        styles['Heading1'].fontName = self.font_name
+        styles['Normal'].fontName = self.font_name
+
         story = []
 
         # Заголовок
@@ -45,7 +84,8 @@ class PDFExporter:
             ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 0), (-1, -1), self.font_name),  # Все ячейки
+            ('FONTNAME', (0, 0), (-1, 0), self.font_name),  # Заголовок bold (если есть)
             ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
             ('GRID', (0, 0), (-1, -1), 1, colors.black),
         ]))
@@ -60,7 +100,8 @@ class PDFExporter:
             ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 0), (-1, -1), self.font_name),  # Все ячейки
+            ('FONTNAME', (0, 0), (-1, 0), self.font_name),  # Заголовок
             ('GRID', (0, 0), (-1, -1), 1, colors.black),
         ]))
         story.append(comparison_table)
@@ -82,7 +123,8 @@ class PDFExporter:
             ('GRID', (0, 0), (-1, -1), 1, colors.black),
             ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 0), (-1, -1), self.font_name),  # Все ячейки
+            ('FONTNAME', (0, 0), (-1, 0), self.font_name),  # Заголовок
         ]))
         story.append(algo_table)
 
@@ -93,15 +135,16 @@ class PDFExporter:
         return output
 
     def _build_parameters_table(self, result: Dict[str, Any]) -> List[List[str]]:
-        """Построить таблицу входных параметров."""
-        input_data = result.get("input", {})
+        """Построить таблицу входных параметров из base_scenario."""
+        base = result.get("base_scenario", {})
+        tep = base.get("tep_result", {})
 
         return [
             ["Параметр", "Значение"],
-            ["Площадь участка (га)", str(input_data.get("land_area_ga", ""))],
-            ["Плотность застройки", str(input_data.get("density", ""))],
-            ["Количество жителей", str(input_data.get("population", ""))],
-            ["Доля нежилой", str(input_data.get("non_residential_ratio", ""))],
+            ["Площадь участка (га)", str(tep.get("land_area_ga", "N/A"))],
+            ["Плотность застройки", str(tep.get("density", "N/A"))],
+            ["Количество жителей", str(tep.get("population", "N/A"))],
+            ["Доля нежилой", str(tep.get("non_residential_ratio", "N/A"))],
         ]
 
     def _build_comparison_table(self, result: Dict[str, Any]) -> List[List[str]]:
@@ -121,21 +164,23 @@ class PDFExporter:
         ]
 
         categories = {
-            "education": "Образование (м²)",
-            "medical": "Медицина (м²)",
-            "sport": "Спорт (м²)",
+            "education_area": "Образование (м²)",
+            "medical_area": "Медицина (м²)",
+            "sport_area": "Спорт (м²)",
+            "retail_area": "Ретейл (м²)",
+            "jobs_area": "Рабочие места (м²)",
         }
 
-        for category, label in categories.items():
-            base_val = base.get("areas", {}).get(category, 0)
-            opt_val = optimized.get("areas", {}).get(category, 0)
+        for field_name, label in categories.items():
+            base_val = base.get(field_name, 0)
+            opt_val = optimized.get(field_name, 0)
             change = ((opt_val - base_val) / base_val * 100) if base_val > 0 else 0
 
             data.append([
                 label,
                 f"{base_val:.0f}",
                 f"{opt_val:.0f}",
-                f"+{change:.1f}%"
+                f"+{change:.1f}%" if change >= 0 else f"{change:.1f}%"
             ])
 
         return data
@@ -149,6 +194,10 @@ class PDFExporter:
 
         iterations = [step.get("iteration", 0) for step in iterations_data]
         f_social_values = [step.get("f_social", 0) for step in iterations_data]
+
+        # Настройка matplotlib для кириллицы
+        plt.rcParams['font.family'] = 'DejaVu Sans'
+        plt.rcParams['font.sans-serif'] = ['DejaVu Sans', 'Arial', 'Liberation Sans']
 
         plt.figure(figsize=(10, 5))
         plt.plot(iterations, f_social_values, marker='o', linestyle='-', color='blue', linewidth=2)

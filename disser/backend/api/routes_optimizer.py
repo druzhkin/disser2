@@ -17,9 +17,9 @@ def optimize_balance(
     non_residential_ratio: float = 0.15,
     convergence_threshold: float = 0.001,
     max_iterations: int = 100,
-    delta_s: float = 100.0,
+    delta_s: float = 500.0,  # Увеличен шаг для заметных изменений
     land_use_coeff: float = 0.7,
-    use_financial_model: bool = True,
+    use_financial_model: bool = False,  # Временно отключена FM для быстрого тестирования
 ) -> Dict[str, Any]:
     """
     Оптимизация площадей по формулам 2.20-2.23 с финансовой моделью.

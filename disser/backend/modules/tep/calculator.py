@@ -1,7 +1,7 @@
 """Модуль расчета технико-экономических показателей (ТЭП) по нормативам."""
 
 from typing import Dict, Optional
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from backend.core.errors import ValidationError
 
 
@@ -12,6 +12,7 @@ class TepInput:
     density: float       # Плотность застройки
     population: int      # Количество жителей
     non_residential_ratio: float = 0.15  # Доля нежилой (по умолчанию 15%)
+    infrastructure_distances: Dict[str, int] = field(default_factory=dict)  # Расстояния до инфраструктуры (м)
 
     def validate(self) -> None:
         """Валидация входных данных."""
@@ -61,6 +62,8 @@ class TepResult:
     areas: TepAreas
     jobs: TepJobs
     social_infra: TepSocialInfra
+    infrastructure_distances: Dict[str, int] = field(default_factory=dict)
+    """Расстояния до объектов инфраструктуры в метрах."""
 
     def to_dict(self) -> Dict:
         """Преобразование в словарь."""
@@ -145,7 +148,8 @@ class TepCalculator:
             input_data=input_data,
             areas=areas,
             jobs=jobs,
-            social_infra=social_infra
+            social_infra=social_infra,
+            infrastructure_distances=input_data.infrastructure_distances
         )
 
     def _calculate_areas(self, input_data: TepInput) -> TepAreas:

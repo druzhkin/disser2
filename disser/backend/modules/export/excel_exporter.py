@@ -46,13 +46,16 @@ class ExcelExporter:
         return output
 
     def _write_parameters(self, ws, result: Dict[str, Any]) -> None:
-        """Записать входные параметры."""
+        """Записать входные параметры из base_scenario."""
+        base = result.get("base_scenario", {})
+        tep = base.get("tep_result", {})
+
         ws.append(["Входные параметры", ""])
         ws.append(["Параметр", "Значение"])
-        ws.append(["Площадь участка (га)", result.get("input", {}).get("land_area_ga", "")])
-        ws.append(["Плотность застройки", result.get("input", {}).get("density", "")])
-        ws.append(["Количество жителей", result.get("input", {}).get("population", "")])
-        ws.append(["Доля нежилой", result.get("input", {}).get("non_residential_ratio", "")])
+        ws.append(["Площадь участка (га)", tep.get("land_area_ga", "N/A")])
+        ws.append(["Плотность застройки", tep.get("density", "N/A")])
+        ws.append(["Количество жителей", tep.get("population", "N/A")])
+        ws.append(["Доля нежилой", tep.get("non_residential_ratio", "N/A")])
 
         # Стилизация заголовков
         ws["A1"].font = Font(bold=True, size=14)
@@ -82,16 +85,16 @@ class ExcelExporter:
 
         # Площади
         categories = {
-            "education": "Образование (м²)",
-            "medical": "Медицина (м²)",
-            "sport": "Спорт (м²)",
-            "retail": "Ретейл (м²)",
-            "jobs": "Рабочие места (м²)"
+            "education_area": "Образование (м²)",
+            "medical_area": "Медицина (м²)",
+            "sport_area": "Спорт (м²)",
+            "retail_area": "Ретейл (м²)",
+            "jobs_area": "Рабочие места (м²)"
         }
 
-        for category, label in categories.items():
-            base_val = base.get("areas", {}).get(category, 0)
-            opt_val = optimized.get("areas", {}).get(category, 0)
+        for field_name, label in categories.items():
+            base_val = base.get(field_name, 0)
+            opt_val = optimized.get(field_name, 0)
             change = ((opt_val - base_val) / base_val * 100) if base_val > 0 else 0
 
             ws.append([

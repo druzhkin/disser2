@@ -11,7 +11,7 @@ class Config:
     DEBUG: bool = os.getenv("DEBUG", "false").lower() == "true"
 
     # CORS
-    CORS_ORIGINS: list = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+    CORS_ORIGINS: list = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:5174").split(",")
 
     # Пути
     LOG_DIR: str = os.getenv("LOG_DIR", "logs")
@@ -41,7 +41,7 @@ class Config:
 
 class Neo4jConfig:
     """Конфигурация для Neo4j графовой БД"""
-    
+
     ENABLED: bool = os.getenv("NEO4J_ENABLED", "false").lower() == "true"
     URI: str = os.getenv("NEO4J_URI", "bolt://localhost:7687")
     USERNAME: str = os.getenv("NEO4J_USERNAME", "neo4j")

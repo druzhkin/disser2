@@ -1,10 +1,13 @@
 """API routes for KRT ontology."""
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, status, UploadFile, File
 from pydantic import BaseModel
 from typing import Dict, List, Optional, Any
 import logging
 
 from backend.modules.ontology import KRTOntology, OntologyRepository
+from backend.modules.ontology.weights_library import WeightsLibrary
+from backend.modules.ontology.weights_matcher import WeightsMatcher
+from backend.modules.social.ahp_weights import AHPWeightsCalculator
 
 log = logging.getLogger("ontology_api")
 
@@ -81,6 +84,19 @@ class CriteriaResponse(BaseModel):
 class WeightsResponse(BaseModel):
     """Weights response."""
     weights: Dict[str, float]
+
+
+class PlotInfrastructureRequest(BaseModel):
+    """Request for calculating weights for a plot."""
+    infrastructure_distances: Dict[str, int]
+    walking_speed: int = 80  # м/мин
+
+
+class WeightsLibraryResponse(BaseModel):
+    """Response for weights library upload."""
+    status: str
+    weights_count: int
+    message: str
 
 
 # ============ Endpoints ============
@@ -280,6 +296,94 @@ async def get_plot_evaluations(plot_id: str) -> Dict[str, Any]:
 
     except Exception as e:
         log.error(f"Error getting plot evaluations: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e),
+        )
+
+
+@router.post("/ontology/weights/load-from-excel", response_model=WeightsLibraryResponse)
+async def load_weights_from_excel(file: UploadFile = File(...)) -> WeightsLibraryResponse:
+    """
+    Загрузить библиотеку весов из Excel файла в Neo4j.
+    
+    Ожидаемый формат Excel файла:
+    - Колонка A: категория (расположение, окружение, пзз, и т.д.)
+    - Колонка B: подкатегория (внутри_мкад, позитивное, и т.д.)
+    - Колонка C: критерий (до_5_мин_пешей, образование, и т.д.)
+    - Колонка D: вес (float)
+    """
+    try:
+        repo = get_repository()
+        weights_library = WeightsLibrary(repository=repo)
+        
+        # Читаем файл
+        contents = await file.read()
+        
+        # Загружаем из Excel
+        weights_structure = weights_library.load_from_excel(contents)
+        
+        # Сохраняем в Neo4j
+        if repo.is_available():
+            weights_count = weights_library.save_to_neo4j(weights_structure)
+            return WeightsLibraryResponse(
+                status="success",
+                weights_count=weights_count,
+                message=f"Loaded {weights_count} weights from Excel into Neo4j"
+            )
+        else:
+            weights_count = weights_library.count_weights(weights_structure)
+            return WeightsLibraryResponse(
+                status="success_memory",
+                weights_count=weights_count,
+                message=f"Loaded {weights_count} weights from Excel (Neo4j unavailable)"
+            )
+            
+    except Exception as e:
+        log.error(f"Error loading weights from Excel: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e),
+        )
+
+
+@router.post("/ontology/weights/calculate", response_model=WeightsResponse)
+async def calculate_weights_for_plot(request: PlotInfrastructureRequest) -> WeightsResponse:
+    """
+    Рассчитать МАИ веса для участка на основе расстояний до инфраструктуры.
+    
+    Args:
+        request: Расстояния до объектов инфраструктуры (в метрах) и скорость ходьбы
+        
+    Returns:
+        Веса критериев для расчета F_соц
+        
+    Пример:
+        {
+            "infrastructure_distances": {
+                "school_distance_m": 500,
+                "clinic_distance_m": 800,
+                "sport_distance_m": 1200,
+                "retail_distance_m": 400,
+                "office_distance_m": 1200
+            },
+            "walking_speed": 80
+        }
+    """
+    try:
+        repo = get_repository()
+        calculator = AHPWeightsCalculator(use_neo4j=repo.is_available())
+        
+        # Рассчитываем веса с использованием библиотеки
+        weights = calculator.calculate_weights(
+            plot_infrastructure=request.infrastructure_distances,
+            use_library=repo.is_available()
+        )
+        
+        return WeightsResponse(weights=weights)
+        
+    except Exception as e:
+        log.error(f"Error calculating weights: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=str(e),

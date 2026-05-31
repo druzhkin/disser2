@@ -2,8 +2,11 @@
 
 from typing import Dict, Optional
 from dataclasses import dataclass
+import logging
 from backend.modules.tep.calculator import TepResult
 from backend.core.errors import ValidationError
+
+log = logging.getLogger("social_effects")
 
 
 @dataclass
@@ -72,21 +75,38 @@ class SocialEffectCalculator:
     def __init__(
         self,
         weights: Optional[Dict[str, float]] = None,
-        ranges: Optional[NormalizationRanges] = None
+        ranges: Optional[NormalizationRanges] = None,
+        infrastructure_distances: Optional[Dict[str, int]] = None,
+        use_mai_weights: bool = True
     ) -> None:
         """
         Инициализация калькулятора.
 
         Args:
-            weights: Веса критериев (из МАИ или по умолчанию)
+            weights: Веса критериев (если None - рассчитываются из МАИ)
             ranges: Диапазоны для нормализации
+            infrastructure_distances: Расстояния до инфраструктуры в метрах
+            use_mai_weights: Использовать МАИ для расчета весов
         """
         if weights is None:
             from backend.modules.social.ahp_weights import AHPWeightsCalculator
-            weights = AHPWeightsCalculator.get_default_weights()
+            
+            if use_mai_weights and infrastructure_distances:
+                # Использовать МАИ с реальными расстояниями
+                ahp_calculator = AHPWeightsCalculator(use_neo4j=True)
+                weights = ahp_calculator.calculate_weights(
+                    plot_infrastructure=infrastructure_distances,
+                    use_library=True
+                )
+                log.info(f"Using MAI weights from library: {weights}")
+            else:
+                # Fallback на дефолтные веса
+                weights = AHPWeightsCalculator.get_default_weights()
+                log.info("Using default weights (MAI disabled or no distances)")
 
         self.weights = weights
         self.ranges = ranges or NormalizationRanges()
+        self.infrastructure_distances = infrastructure_distances or {}
 
         # Валидация весов
         self._validate_weights()

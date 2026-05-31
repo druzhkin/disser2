@@ -8,7 +8,7 @@ import type {
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8001/api",
-  timeout: 15000,
+  timeout: 120000, // 120 секунд для оптимизации с FM
 });
 
 // let logBuffer: any[] = []; // временно, до полноценного logStore

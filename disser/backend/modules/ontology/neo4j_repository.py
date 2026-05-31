@@ -250,3 +250,118 @@ class OntologyRepository:
             log.error(f"Error clearing database: {e}")
             return False
 
+    def save_weight_entry(
+        self,
+        category: str,
+        subcategory: str,
+        level3: str,
+        accessibility: str,
+        criterion: str,
+        weight: float
+    ) -> bool:
+        """
+        Сохраняет запись веса в библиотеку Neo4j.
+
+        Args:
+            category: Категория уровень 1 (location, regulations, etc.)
+            subcategory: Подкатегория уровень 2 (окружение, расположение, etc.)
+            level3: Уровень 3 (позитивное, негативное, etc.)
+            accessibility: Доступность (до_5_мин_пешей, до_10_мин_пешей, etc.)
+            criterion: Критерий (образование, медицина, etc.)
+            weight: Вес (float)
+
+        Returns:
+            True если успешно сохранено
+        """
+        if not self.is_available():
+            return False
+
+        try:
+            with self.driver.session() as session:
+                query = """
+                CREATE (n:WeightLibrary:Parameter {
+                    category: $category,
+                    subcategory: $subcategory,
+                    level3: $level3,
+                    accessibility: $accessibility,
+                    criterion: $criterion,
+                    weight: $weight
+                })
+                """
+                session.run(
+                    query,
+                    category=category,
+                    subcategory=subcategory,
+                    level3=level3,
+                    accessibility=accessibility,
+                    criterion=criterion,
+                    weight=weight
+                )
+                return True
+
+        except Exception as e:
+            log.error(f"Error saving weight entry: {e}")
+            return False
+
+    def get_weight_from_library(
+        self,
+        category: str,
+        subcategory: str,
+        accessibility: str,
+        criterion: str
+    ) -> Optional[float]:
+        """
+        Получает вес из библиотеки Neo4j.
+
+        Args:
+            category: Категория
+            subcategory: Подкатегория
+            accessibility: Доступность
+            criterion: Критерий
+
+        Returns:
+            Вес или None если не найден
+        """
+        if not self.is_available():
+            return None
+
+        try:
+            with self.driver.session() as session:
+                query = """
+                MATCH (n:WeightLibrary)
+                WHERE n.category = $category
+                  AND n.subcategory = $subcategory
+                  AND n.accessibility = $accessibility
+                  AND n.criterion = $criterion
+                RETURN n.weight as weight
+                LIMIT 1
+                """
+                result = session.run(
+                    query,
+                    category=category,
+                    subcategory=subcategory,
+                    accessibility=accessibility,
+                    criterion=criterion
+                )
+                record = result.single()
+                return record["weight"] if record else None
+
+        except Exception as e:
+            log.error(f"Error getting weight from library: {e}")
+            return None
+
+    def clear_weights_library(self) -> bool:
+        """Очистить только библиотеку весов, не трогая критерии и участки."""
+        if not self.is_available():
+            return False
+
+        try:
+            with self.driver.session() as session:
+                session.run("MATCH (n:WeightLibrary) DETACH DELETE n")
+                log.info("Weights library cleared")
+                return True
+
+        except Exception as e:
+            log.error(f"Error clearing weights library: {e}")
+            return False
+

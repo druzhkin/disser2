@@ -287,3 +287,4 @@ investment_attractiveness (1.0)
 **Статус:** ПРИНЯТО (96% качества)
 
 
+

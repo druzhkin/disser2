@@ -5,7 +5,6 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from backend.core.logger import get_logger
 from backend.modules.optimizer.balance_optimizer import BalanceOptimizer
-from backend.modules.export import ExcelExporter, PDFExporter
 
 router = APIRouter(tags=["export"])
 log = get_logger("routes_export")
@@ -41,6 +40,9 @@ def export_excel(
             non_residential_ratio=non_residential_ratio,
         )
         result = optimizer.optimize()
+
+        # Ленивый импорт (чтобы не падать если нет openpyxl)
+        from backend.modules.export import ExcelExporter
 
         # Экспортировать в Excel
         exporter = ExcelExporter()
@@ -90,6 +92,15 @@ def export_pdf(
             non_residential_ratio=non_residential_ratio,
         )
         result = optimizer.optimize()
+
+        # Ленивый импорт (чтобы не падать если нет matplotlib/reportlab)
+        try:
+            from backend.modules.export import PDFExporter
+        except ImportError as e:
+            raise HTTPException(
+                status_code=503,
+                detail=f"PDF export unavailable: {str(e)}. Install: pip install matplotlib reportlab"
+            )
 
         # Экспортировать в PDF
         exporter = PDFExporter()
